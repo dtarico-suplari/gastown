@@ -203,8 +203,10 @@ func SpawnPolecatForSling(rigName string, opts SlingSpawnOptions) (*SpawnedPolec
 
 	fmt.Printf("%s Polecat %s spawned (session start deferred)\n", style.Bold.Render("✓"), polecatName)
 
-	// Log spawn event to activity feed
+	// Log spawn event to activity feed and town log
 	_ = events.LogFeed(events.TypeSpawn, "gt", events.SpawnPayload(rigName, polecatName))
+	agentID := fmt.Sprintf("%s/polecats/%s", rigName, polecatName)
+	_ = LogSpawn(townRoot, agentID, opts.HookBead)
 
 	// Compute effective base branch (strip origin/ prefix since formula prepends it)
 	effectiveBranch := strings.TrimPrefix(baseBranch, "origin/")
