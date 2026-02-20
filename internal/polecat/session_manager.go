@@ -372,8 +372,13 @@ func (m *SessionManager) Start(polecat string, opts SessionStartOptions) error {
 	// Wait for Claude to start (non-fatal)
 	debugSession("WaitForCommand", m.tmux.WaitForCommand(sessionID, constants.SupportedShells, constants.ClaudeStartTimeout))
 
-	// Accept bypass permissions warning dialog if it appears
-	debugSession("AcceptBypassPermissionsWarning", m.tmux.AcceptBypassPermissionsWarning(sessionID))
+	// Accept bypass permissions warning dialog if it appears.
+	// Log failures visibly (not just debugSession) because a stuck dialog
+	// blocks --prompt delivery, leaving the agent at $0.00 cost (gt-vcb).
+	if err := m.tmux.AcceptBypassPermissionsWarning(sessionID); err != nil {
+		fmt.Fprintf(os.Stderr, "Warning: AcceptBypassPermissionsWarning failed for %s: %v\n", sessionID, err)
+		debugSession("AcceptBypassPermissionsWarning", err)
+	}
 
 	// Wait for runtime to be fully ready at the prompt (not just started)
 	runtime.SleepForReadyDelay(runtimeConfig)

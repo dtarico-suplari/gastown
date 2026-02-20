@@ -217,7 +217,8 @@ func GetStartupFallbackInfo(rc *config.RuntimeConfig) *StartupFallbackInfo {
 		info.SendStartupNudge = true
 		info.StartupNudgeDelayMs = 0
 	}
-	// else: hooks + prompt - nothing needed, all in CLI prompt + hook
+	// else: hooks + prompt — primary delivery is CLI prompt + hook.
+	// sling.go sends a verification nudge as belt-and-suspenders (gt-vcb).
 
 	return info
 }

@@ -675,12 +675,17 @@ func runSling(cmd *cobra.Command, args []string) error {
 	}
 
 	// Try to inject the "start now" prompt (graceful if no tmux)
-	// Skip for freshly spawned polecats - SessionManager.Start() already sent StartupNudge.
 	// Skip for self-sling - agent is currently processing the sling command and will see
 	// the hooked work on next turn. Nudging would inject text while agent is busy.
-	if freshlySpawned {
-		// Fresh polecat already got StartupNudge from SessionManager.Start()
-	} else if isSelfSling {
+	//
+	// NOTE: We intentionally do NOT skip freshly spawned polecats (gt-vcb).
+	// For hooks+prompt agents (Claude Code), GetStartupFallbackInfo() returns
+	// all-false, so SessionManager.Start() sends zero nudges — it trusts the
+	// --prompt CLI arg + SessionStart hook. But these can fail silently (e.g.,
+	// AcceptBypassPermissionsWarning errors swallowed, timing races). The nudge
+	// here acts as belt-and-suspenders: harmless if --prompt worked (buffers in
+	// tmux until agent's next prompt), essential if it didn't.
+	if isSelfSling {
 		// Self-sling: agent already knows about the work (just slung it)
 		fmt.Printf("%s Self-sling: work hooked, will process on next turn\n", style.Dim.Render("○"))
 	} else if targetPane == "" {
